@@ -29,6 +29,7 @@ agent: build-engineer
 - Переконайся, що matrix містить `ubuntu-latest`, `windows-latest` і `macos-latest`.
 - Переконайся, що workflow викликає `bash ci.sh` з `shell: bash` на Linux/macOS і `ci.bat` з `shell: cmd` на Windows.
 - Переконайся, що конфігурація не містить дубльованих jobs або steps і що логіка збірки та тестування лишається у скриптах.
+- Переконайся, що `actions/setup-python` задає `python-version: "3.12"`.
 - Повідом, чи workflow створено або оновлено, та наведи результати перевірок. Локальна YAML-перевірка не підтверджує виконання workflow на GitHub.
 
 ## Повідомлення про помилку

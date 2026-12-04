@@ -244,3 +244,39 @@ Command init є оркестратором. Він послідовно вико
 - Створені/змінені файли: `docs/ai-log.md`
 - Помилки: Запуск check.py повернув 1 через відсутні файли проєкту (src/hello.py, tests/test_basic.py, ci.sh, ci.bat, pytest.ini), workflow ci.yml і .gitignore.
 - Рішення: Збережено наявний скрипт; він вивів 6 PASS і 4 FAIL, що відповідає незавершеній структурі проєкту, і не змінював відстежуваних файлів.
+
+## 15. Аудит і виправлення файлів агента
+- Дата: 2026-12-04
+- Запит:
+
+```text
+Проведи аудит і виправ помилки в файлах агента цього репозиторію. Git не чіпай: жодних commit, push, checkout чи reset. Проєкт Hello World (src/, tests/, ci.sh, ci.bat, ci.yml) НЕ створюй, це зробить команда init пізніше.
+
+КРОК 1. Прочитай і перевір (нічого не змінюючи), потім виведи короткий список знайденого:
+1. .github/agents/build-engineer.agent.md:
+   - початок файлу: перший рядок "---", поля name: build-engineer і description, закриваючий "---"; немає code fence перед front matter; значення з двокрапкою або спецсимволами взяті в лапки (YAML має бути валідним);
+   - є розділи: роль, область відповідальності, правила роботи з файлами, заборонені дії, доступні skills, доступні commands, порядок роботи, критерії успішного завершення;
+   - у критеріях: ci.sh / ci.bat збирають виконуваний файл hello у build/dist/, тест TestBasicAddition проходить, ci.yml містить ubuntu-latest, windows-latest, macos-latest, build/ і .venv/ не під Git, check завершується без помилок.
+2. Три SKILL.md у .github/skills/ (project-scaffold, build-and-test, github-actions): валідний YAML front matter (name, description) і розділи "Коли застосовувати", "Вхід" (з прикладом), "Вихід", "Перевірки", "Типова помилка та дії".
+3. Шість файлів у .github/prompts/ (git-init, create-project, create-build, create-actions, check, init): front matter з description; розділи "Передумови", "Дії", "Очікувані файли", "Перевірки", "Повідомлення про помилку"; init посилається на git-init → create-project → create-build → create-actions → check саме в такому порядку, зупиняється на першій помилці й не вважає роботу успішною без check; check нічого не змінює.
+4. scripts/check.py: нічого не змінює у відстежуваних файлах, покриває перевірки з його специфікації, повертає код 0 при повному PASS і 1 при FAIL. Чотири FAIL зараз (відсутні src/, tests/, ci.sh, ci.bat, ci.yml) є очікуваними, бо проєкт ще не згенеровано, їх не виправляй.
+5. docs/architecture.md і README.md: є ПІБ Кусмина Артур Андрійович, група КІ-406, варіант 2 (Python, venv + скрипт запуску, pytest), інструкція запуску агента; в architecture.md є skills, commands, дані між етапами, обробка помилок оркестратором і таблиця відповідності файлів рекомендованій структурі (замість CMakeLists.txt: requirements-dev.txt, pytest.ini, ci.sh, ci.bat).
+
+КРОК 2. Виправ усе знайдене, зберігаючи наявний зміст і не перезаписуючи те, що вже правильне. Додатково зроби обов'язково:
+- Створи в корені .gitignore (якщо його нема) або допиши відсутні рядки: .venv/, build/, dist/, __pycache__/, .pytest_cache/, *.spec, .env. Не дублюй рядки.
+- У skill build-and-test додай правило вибору інтерпретатора: на Windows спочатку "py -3.12", якщо недоступний, то "python"; на Linux і macOS спочатку python3.12, потім python3. Додай у "Типова помилка та дії": найновіші версії Python можуть бути несумісні з PyInstaller, тоді використовувати Python 3.12.
+- У skill github-actions вкажи python-version "3.12" для actions/setup-python.
+- Якщо на цих кроках щось у prompt-файлах чи skills суперечить одне одному, узгодь тексти.
+
+КРОК 3. Не видаляй файли. Видалення scripts/__pycache__ не потрібне, достатньо .gitignore.
+
+КРОК 4. Запусти "python scripts/check.py" (або py scripts/check.py) і покажи результат. Очікується, що залишаться FAIL лише через відсутній проєкт (src/, tests/, ci.sh, ci.bat, ci.yml).
+
+КРОК 5. Допиши в docs/ai-log.md новий запис за шаблоном журналу: мій запит, перелік знайдених помилок, що виправлено, що не змінювалось і чому, результат check.py.
+
+В кінці виведи підсумок: що знайдено, що виправлено, що залишилось і чому.
+```
+- Відповідь (коротко): Перевірено файли агента, skills, prompts, checker і документацію; додано .gitignore та узгоджено вимоги до Python 3.12 у build-and-test і GitHub Actions.
+- Створені/змінені файли: `.gitignore`, `.github/skills/build-and-test/SKILL.md`, `.github/skills/github-actions/SKILL.md`, `.github/prompts/create-actions.prompt.md`, `docs/ai-log.md`
+- Помилки: Перший запуск `python scripts/check.py` із батьківського каталогу повернув код 2, бо скрипт розташований у репозиторії. Повторний запуск із кореня репозиторію повернув код 1: PASS=7, FAIL=3 через відсутні `src/hello.py`, `tests/test_basic.py`, `ci.sh`, `ci.bat`, `pytest.ini`, `.github/workflows/ci.yml` та неможливість запустити відсутній `ci.bat`. Кількість звітів FAIL дорівнює трьом, оскільки перевірка групує частину відсутніх файлів; усі вони пов'язані лише з незгенерованим проєктом.
+- Рішення: Аудит виявив відсутній кореневий `.gitignore`, неописаний порядок вибору Python і відсутню примітку про сумісність PyInstaller у build-and-test, а також неточність між вимогою Python 3.11+ у github-actions і потрібною версією 3.12. Створено `.gitignore` з усіма сімома рядками; додано вибір інтерпретатора та примітку про Python 3.12; вимогу 3.12 узгоджено у github-actions і create-actions. Маніфест агента, інші наявні розділи skills/prompts, README, architecture.md і scripts/check.py залишено без змін, бо вони відповідають вимогам. Проєктні файли та workflow не створювалися на прохання користувача. YAML front matter перевірено PyYAML; фактичний результат check.py показаний вище.

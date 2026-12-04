@@ -33,7 +33,7 @@ Workflow має відповідати всім цим вимогам:
 - Рівно одна job із `strategy.fail-fast: false` та `strategy.matrix.os` зі значеннями `ubuntu-latest`, `windows-latest`, `macos-latest`.
 - Кроки job:
   1. `actions/checkout` для отримання репозиторію.
-  2. `actions/setup-python` із Python `3.11` або новішим.
+  2. `actions/setup-python` із `python-version: "3.12"`.
   3. Запуск тільки наявного скрипту збірки й тестування: на Linux та macOS — `bash ci.sh` з `shell: bash`; на Windows — `ci.bat` з `shell: cmd`. Використовуй окремі умовні steps за ОС, щоб кожен runner запускав саме свій скрипт і shell.
   4. `actions/upload-artifact` для результату збірки з `build/dist/`. Завантажуй виконуваний файл `hello` (на Windows — `hello.exe`); дозволено вказати шаблон `build/dist/hello*`. Назва артефакту має містити значення `${{ matrix.os }}`, наприклад `hello-${{ matrix.os }}`. Встанови `if-no-files-found: error`, щоб відсутній результат збірки не виглядав успішним.
 - Workflow лише налаштовує CI та викликає скрипти. Логіка створення середовища, встановлення залежностей, pytest і PyInstaller залишається в `ci.sh` та `ci.bat`; не додавай для цих дій окремих команд `run`.
@@ -46,7 +46,7 @@ Workflow має відповідати всім цим вимогам:
 1. `.github/workflows/ci.yml` існує та є синтаксично валідним YAML. Використай `actionlint`, якщо він доступний, або YAML-парсер. Для PyYAML використовуй loader, який трактує ключі як рядки, наприклад `yaml.BaseLoader`, щоб коректно перевірити ключ `'on'`.
 2. У workflow є обидва тригери `push` і `pull_request` з гілками `develop`, `master`, а також `workflow_dispatch`.
 3. Є рівно одна job; її matrix містить усі три runner labels, а `fail-fast` дорівнює `false`.
-4. Є кроки checkout, setup-python версії 3.11 або новішої, запуск правильного скрипту з відповідним shell для кожної ОС і upload-artifact.
+4. Є кроки checkout, setup-python із `python-version: "3.12"`, запуск правильного скрипту з відповідним shell для кожної ОС і upload-artifact.
 5. Артефакт береться з `build/dist/`, має унікальне ім'я з `${{ matrix.os }}` і відсутній файл спричиняє помилку.
 6. Жоден `run` крок не дублює збірку чи тестування зі скриптів.
 
