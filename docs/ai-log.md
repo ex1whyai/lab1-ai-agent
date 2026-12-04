@@ -110,3 +110,106 @@ Manifest має містити такі розділи:
 - Створені/змінені файли: `.github/skills/github-actions/SKILL.md`, `docs/ai-log.md`
 - Помилки: Немає.
 - Рішення: Уточнено умовні steps і shell для Windows та POSIX, версію Python, матрицю ОС, назву артефакту з matrix.os і перевірку відсутнього артефакту; збірку й тести залишено в CI-скриптах.
+
+## 6. Створення команди git-init
+- Дата: 2026-12-04
+- Запит: Створи prompt-файл .github/prompts/git-init.prompt.md. Front matter: description (коротко про команду) і agent: build-engineer.
+
+Command git-init має мати розділи: "Передумови", "Дії", "Очікувані файли", "Перевірки", "Повідомлення про помилку".
+
+Дії: перевірити, що поточний каталог є Git-репозиторієм (якщо ні, повідомити, що треба виконати git init, і зупинитися); створити .gitignore, якщо його нема, або додати лише відсутні рядки (.venv/, build/, dist/, __pycache__/, .pytest_cache/, *.spec, .env); показати git status і поточну гілку.
+Заборонено: видаляти файли, виконувати commit чи push.
+Команда має бути придатною до повторного запуску: не дублює рядки.
+- Відповідь (коротко): Створено prompt-команду git-init з перевіркою репозиторію, безпечним оновленням .gitignore та показом статусу й поточної гілки.
+- Створені/змінені файли: `.github/prompts/git-init.prompt.md`, `docs/ai-log.md`
+- Помилки: Немає.
+- Рішення: Додано чітке припинення роботи поза Git-репозиторієм, точні умови ідемпотентного додавання рядків і заборону будь-яких інших змін, commit чи push.
+
+## 7. Створення команди create-project
+- Дата: 2026-12-04
+- Запит: Створи .github/prompts/create-project.prompt.md. Front matter: description і agent: build-engineer.
+
+Розділи: "Передумови", "Дії", "Очікувані файли", "Перевірки", "Повідомлення про помилку".
+
+Дії: виконати skill .github/skills/project-scaffold/SKILL.md з параметрами language=python, name=hello. Очікувані файли: src/hello.py, README.md, .gitignore, каталоги src/ tests/ docs/. Перевірка: python src/hello.py друкує "Hello, World!". Повторний запуск не перезаписує існуючі файли. При помилці зупинитись і показати причину.
+- Відповідь (коротко): Створено prompt-команду create-project для запуску project-scaffold з параметрами python/hello та перевірки результату.
+- Створені/змінені файли: `.github/prompts/create-project.prompt.md`, `docs/ai-log.md`
+- Помилки: Немає.
+- Рішення: Команда делегує створення skill-у, явно перелічує очікувані шляхи, зберігає правила незатирання файлів і зупиняється з причиною на помилці.
+
+## 8. Створення команди create-build
+- Дата: 2026-12-04
+- Запит: Створи .github/prompts/create-build.prompt.md. Front matter: description і agent: build-engineer.
+
+Розділи: "Передумови" (src/hello.py існує), "Дії", "Очікувані файли", "Перевірки", "Повідомлення про помилку".
+
+Дії: виконати skill .github/skills/build-and-test/SKILL.md. Очікувані файли: requirements.txt, requirements-dev.txt, pytest.ini, tests/test_basic.py, ci.sh, ci.bat, run.sh, run.bat. Перевірка: виконати ci.sh (на Windows ci.bat) і переконатися, що створено build/dist/hello (hello.exe) і тест TestBasicAddition пройшов. Повторний запуск не дублює вміст файлів. При помилці зупинитись, показати вивід і не вважати крок успішним.
+- Відповідь (коротко): Створено prompt-команду create-build для запуску skill build-and-test та локальної перевірки збірки й тестів.
+- Створені/змінені файли: `.github/prompts/create-build.prompt.md`, `docs/ai-log.md`
+- Помилки: Немає.
+- Рішення: Додано передумову наявності src/hello.py, правила пропуску наявних файлів, вибір CI-скрипту за ОС і вимоги показувати вивід та зупинятися на першій помилці.
+
+## 9. Створення команди create-actions
+- Дата: 2026-12-04
+- Запит: Створи .github/prompts/create-actions.prompt.md. Front matter: description і agent: build-engineer.
+
+Розділи: "Передумови" (існують ci.sh та ci.bat), "Дії", "Очікувані файли", "Перевірки", "Повідомлення про помилку".
+
+Дії: виконати skill .github/skills/github-actions/SKILL.md і створити .github/workflows/ci.yml. Перевірка: YAML валідний і матриця містить ubuntu-latest, windows-latest, macos-latest. Якщо ci.yml уже існує, оновити, а не дублювати. При помилці зупинитись і показати причину.
+- Відповідь (коротко): Створено prompt-команду create-actions для створення або оновлення CI workflow з перевіркою YAML і матриці ОС.
+- Створені/змінені файли: `.github/prompts/create-actions.prompt.md`, `docs/ai-log.md`
+- Помилки: Немає.
+- Рішення: Команда делегує skill-у github-actions, вимагає наявність обох CI-скриптів, зберігає наявний workflow без дублювання та зупиняється з поясненням на помилці.
+
+## 10. Створення скрипту перевірки проєкту
+- Дата: 2026-12-04
+- Запит: Створи Python-скрипт scripts/check.py (лише стандартна бібліотека, крім yaml з PyYAML), який ТІЛЬКИ ПЕРЕВІРЯЄ проєкт і нічого не змінює у відстежуваних файлах.
+
+Перевірки (кожна виводить PASS або FAIL з поясненням):
+1. Існує .github/agents/build-engineer.agent.md і містить слова про роль, заборонені дії та критерії завершення.
+2. Існують три SKILL.md у .github/skills/ (project-scaffold, build-and-test, github-actions) і кожен має розділи: "Коли застосовувати", "Вхід", "Вихід", "Перевірки", "Типова помилка".
+3. Існують усі шість prompt-файлів у .github/prompts/ (git-init, create-project, create-build, create-actions, check, init).
+4. init.prompt.md згадує git-init, create-project, create-build, create-actions, check саме в такому порядку.
+5. Існують src/hello.py, tests/test_basic.py, ci.sh, ci.bat, pytest.ini.
+6. .github/workflows/ci.yml читається як YAML і містить ubuntu-latest, windows-latest, macos-latest та запуск ci.sh / ci.bat.
+7. Виконується збірка й тести: на Linux/macOS "bash ci.sh", на Windows "ci.bat"; код завершення 0, існує build/dist/hello (hello.exe).
+8. У git ls-files немає шляхів, що починаються з build/, .venv/, dist/, і немає файлів .env.
+9. .gitignore містить build/ і .venv/.
+10. У відстежуваних файлах немає схожих на секрети рядків (ghp_, github_pat_, "password=", "token=" з реальним значенням).
+
+Скрипт повертає код 0, якщо все PASS, і 1, якщо є хоча б один FAIL. Наприкінці друкує підсумок. Додай докстрінг із поясненням використання.
+- Відповідь (коротко): Створено стандартнобібліотечний скрипт check.py для десяти перевірок, запуску локального CI та підсумкового коду завершення.
+- Створені/змінені файли: `scripts/check.py`, `docs/ai-log.md`
+- Помилки: Немає.
+- Рішення: Реалізовано окремий PASS/FAIL для кожної перевірки, YAML-читання через PyYAML, виявлення секретоподібних значень без виведення самих значень і порівняння відстежуваних файлів до/після запуску CI.
+
+## 11. Створення команди check
+- Дата: 2026-12-04
+- Запит: Створи .github/prompts/check.prompt.md. Front matter: description і agent: build-engineer.
+
+Розділи: "Передумови", "Дії", "Очікувані файли", "Перевірки", "Повідомлення про помилку".
+
+Command check НЕ ЗМІНЮЄ проєкт. Дії: виконати "python scripts/check.py" (python3 на Linux/macOS), показати повний вивід, пояснити кожен FAIL і зупинитися без автоматичного виправлення. Команда не створює й не змінює відстежувані файли.
+- Відповідь (коротко): Створено prompt-команду check для запуску скрипту перевірки, показу повного виводу та пояснення FAIL без виправлень.
+- Створені/змінені файли: `.github/prompts/check.prompt.md`, `docs/ai-log.md`
+- Помилки: Немає.
+- Рішення: Зафіксовано команду для Windows і POSIX, заборону змін і автоматичних виправлень та очікування, що скрипт не змінює відстежувані файли.
+
+## 12. Створення оркестратора init
+- Дата: 2026-12-04
+- Запит: Створи .github/prompts/init.prompt.md. Front matter: description і agent: build-engineer.
+
+Розділи: "Передумови", "Дії", "Очікувані файли", "Перевірки", "Повідомлення про помилку", "Обробка помилок".
+
+Command init є оркестратором. Він послідовно виконує інструкції з файлів:
+1. .github/prompts/git-init.prompt.md
+2. .github/prompts/create-project.prompt.md
+3. .github/prompts/create-build.prompt.md
+4. .github/prompts/create-actions.prompt.md
+5. .github/prompts/check.prompt.md
+
+Правила: перед початком перевірити передумови; після кожного кроку перевірити його результат; на першій помилці зупинитися й показати звіт (який крок, що не так, що робити); не вважати роботу успішною без проходження check; наприкінці вивести підсумковий звіт зі списком створених файлів. Повторний запуск не руйнує проєкт і не дублює конфігурації.
+- Відповідь (коротко): Створено prompt-команду init як послідовний оркестратор п'яти команд із перевірками, зупинкою на помилці та фінальним звітом.
+- Створені/змінені файли: `.github/prompts/init.prompt.md`, `docs/ai-log.md`
+- Помилки: Немає.
+- Рішення: Перед виконанням усіх кроків додано preflight-перевірку, після кожного кроку — валідацію результату; успіх дозволений лише після PASS усіх перевірок у check.
