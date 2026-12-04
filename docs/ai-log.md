@@ -222,3 +222,25 @@ Command init є оркестратором. Він послідовно вико
 - Створені/змінені файли: `docs/architecture.md`, `README.md`, `docs/ai-log.md`
 - Помилки: Немає.
 - Рішення: README доповнено зі збереженням наявного заголовка та UTF-16LE кодування; architecture описує наявні skills/commands, потік файлів між етапами, заміну CMakeLists.txt і зупинку init на першій помилці.
+
+## 14. Повторна перевірка scripts/check.py
+- Дата: 2026-12-04
+- Запит: Створи Python-скрипт scripts/check.py (лише стандартна бібліотека, крім yaml з PyYAML), який ТІЛЬКИ ПЕРЕВІРЯЄ проєкт і нічого не змінює у відстежуваних файлах.
+
+Перевірки (кожна виводить PASS або FAIL з поясненням):
+1. Існує .github/agents/build-engineer.agent.md і містить слова про роль, заборонені дії та критерії завершення.
+2. Існують три SKILL.md у .github/skills/ (project-scaffold, build-and-test, github-actions) і кожен має розділи: "Коли застосовувати", "Вхід", "Вихід", "Перевірки", "Типова помилка".
+3. Існують усі шість prompt-файлів у .github/prompts/ (git-init, create-project, create-build, create-actions, check, init).
+4. init.prompt.md згадує git-init, create-project, create-build, create-actions, check саме в такому порядку.
+5. Існують src/hello.py, tests/test_basic.py, ci.sh, ci.bat, pytest.ini.
+6. .github/workflows/ci.yml читається як YAML і містить ubuntu-latest, windows-latest, macos-latest та запуск ci.sh / ci.bat.
+7. Виконується збірка й тести: на Linux/macOS "bash ci.sh", на Windows "ci.bat"; код завершення 0, існує build/dist/hello (hello.exe).
+8. У git ls-files немає шляхів, що починаються з build/, .venv/, dist/, і немає файлів .env.
+9. .gitignore містить build/ і .venv/.
+10. У відстежуваних файлах немає схожих на секрети рядків (ghp_, github_pat_, "password=", "token=" з реальним значенням).
+
+Скрипт повертає код 0, якщо все PASS, і 1, якщо є хоча б один FAIL. Наприкінці друкує підсумок. Додай докстрінг із поясненням використання.
+- Відповідь (коротко): Наявний scripts/check.py перевірено; нової версії не створював, щоб не перезаписувати робочий файл.
+- Створені/змінені файли: `docs/ai-log.md`
+- Помилки: Запуск check.py повернув 1 через відсутні файли проєкту (src/hello.py, tests/test_basic.py, ci.sh, ci.bat, pytest.ini), workflow ci.yml і .gitignore.
+- Рішення: Збережено наявний скрипт; він вивів 6 PASS і 4 FAIL, що відповідає незавершеній структурі проєкту, і не змінював відстежуваних файлів.
