@@ -412,3 +412,60 @@
   - Перевірка GitHub Actions виконання/artifact та запуск `.sh` на Linux/macOS не проводилися.
 - Помилки та виправлення (або «немає»): перша допоміжна перевірка документації мала помилку підрахунку результатів; після виправлення знайшла, що в usage не були явно вказані slash-separated шляхи скриптів і executable, їх додано. Інша перевірка кінцевих пробілів виявила наявні пробіли в незмінених рядках README; їх не змінював, бо це поза запитаним обсягом.
 - Прийняте рішення (що прийняв, що відхилив, чому): Linux/macOS та віддалений GitHub Actions не оголошено перевіреними; додав окрему примітку про межі фактичного тестування. Не змінював інші секції README чи код проєкту.
+
+## Запис 11 — 2026-12-18 17:01
+- Гілка: `feature/hello-python`.
+- Запит (дослівно; довгі запити загорни в `<details>`):
+  <details>
+  <summary>Повний запит</summary>
+
+  ```
+  Підготуй опис для pull request з назвою lab1/finish (feature/hello-python → develop). Структура: що зроблено; структура агента; як відтворити (запуск init); результати локальних перевірок (з реальним виводом); посилання-плейсхолдери на успішні запуски GitHub Actions для ubuntu/windows/macos (я підставлю URL); посилання на docs/ai-log.md і docs/architecture.md; чекліст вимог методички. Нічого не вигадуй: якщо чогось не перевірено, познач це.
+
+  ЛОГ: додай запис у docs/ai-log.md.
+  ```
+  </details>
+- Що зробив AI (коротко): перевірив вміст гілки та виконав актуальні локальні перевірки для підготовки опису PR; сформував текст опису з явними місцями для URL GitHub Actions, не створюючи PR і не виконуючи push.
+- Змінені файли:
+  - `docs/ai-log.md` (додано цей запис).
+- Перевірка (команди і результат):
+  - `git status --short --branch` та `git branch --show-current` — `feature/hello-python`, worktree чистий до додавання цього запису.
+  - `python scripts/check.py` — exit code 0; вивід:
+    ```text
+    PASS structure - required files present
+    PASS prompts - six prompt files present
+    PASS init-order - ordered init steps
+    PASS gitignore - ignore rules present
+    PASS pytest-config - pythonpath/testpaths
+    PASS dev-dependencies - requirements-dev.txt
+    PASS workflow - workflow matrix and CI scripts
+    PASS git-index - no build, venv, or secret-like tracked files
+    PASS test-BasicAddition - exit code 0
+    PASS package-exists - build\dist\hello.exe
+    PASS package-smoke - exact stdout, exit code 0
+    ```
+  - `.\.venv\Scripts\pytest.exe -v -p no:cacheprovider` — `tests/test_basic.py::TestBasicAddition::test_adds_numbers PASSED`, `1 passed in 0.08s`.
+  - `.\scripts\ci.bat` — exit code 0; pytest: `1 passed in 0.07s`; PyInstaller: `Build complete! The results are available in: ...\build\dist`.
+  - `.\build\dist\hello.exe` — exit code 0, stdout `Hello, World!`.
+  - `git log --oneline develop..HEAD` — чотири коміти на source branch; `git diff --stat develop...HEAD` — 18 файлів, 566 insertions(+), 4 deletions(-).
+  - GitHub Actions для ubuntu/windows/macos віддалено не запускали й URLs не перевіряли; Linux/macOS скрипти локально не запускали.
+- Помилки та виправлення (або «немає»): немає.
+- Прийняте рішення (що прийняв, що відхилив, чому): підготувати опис для ручного створення PR, залишити GitHub Actions URLs як placeholders і не заявляти про неперевірені платформи чи віддалені CI-запуски.
+
+## Запис 12 — 2026-12-18
+- Гілка: `feature/hello-python`.
+- Запит (дослівно): `Follow instructions in #prompt:init.prompt.md`
+- Що зробив AI (коротко): послідовно перевірив кроки `git-init` і `create-project`; зупинився на першій помилці в `create-build` згідно з orchestrator.
+- Змінені файли:
+  - `docs/ai-log.md` (додано цей запис; попередній вміст і наявні зміни збережені).
+- Перевірка (команди і результат):
+  - `git rev-parse --show-toplevel` — `C:/Users/kurai_sora/Desktop/АПКС/-/lab1-ai-agent`.
+  - `git branch --show-current` — `feature/hello-python`.
+  - `git status --short --branch` — гілка `feature/hello-python`; наявна зміна `M docs/ai-log.md` збережена.
+  - `git check-ignore -v -- build/ dist/ .venv/ __pycache__/ .pytest_cache/ '*.spec' .env` — усі цільові правила підтверджені.
+  - `git check-attr text eol -- scripts/ci.sh scripts/ci.bat` — `.sh` має `text: set`, `eol: lf`; `.bat` має `text: set`, `eol: crlf`.
+  - `$env:PYTHONPATH = 'src'; python -m hello` — stdout `Hello, World!`, exit code 0.
+  - `python -m pytest -k BasicAddition` — exit code 1; активний Python повідомив `No module named pytest`.
+- Результат кроків: `git-init` — PASS; `create-project` — PASS; `create-build` — FAIL; `create-actions` — пропущено; `check` — пропущено.
+- Помилки та виправлення: на `create-build` не встановлено залежність `pytest` у активному Python. Зупинився, не запускав залежні перевірки.
+- Підсумковий `python scripts/check.py`: не запускався, оскільки сценарій вимагає зупинитися після першої помилки.
