@@ -10,7 +10,7 @@
 
 1. Відкрийте репозиторій у VS Code.
 2. У Chat view виберіть harness **Local** і custom agent `build-engineer`.
-3. Викличте prompt-команду `/init`. Вона має послідовно підготувати проєкт і перевірити результат.
+3. Запустіть prompt `init`. Якщо slash-команда `/init` перехоплюється вбудованою командою VS Code, відкрийте **Chat: Run Prompt…** і виберіть `init` серед prompt files. Запасний варіант — відкрити `.github/prompts/init.prompt.md` і натиснути **Run Prompt**.
 
 > **Сумісність VS Code:** prompt-файли `.prompt.md` наразі запускаються лише в harness **Local**, не в Copilot harness. VS Code позначає Local як застарілий із запланованим вилученням у лютому 2027 року; для Copilot harness повторювані сценарії потрібно буде перенести в skills.
 
@@ -31,9 +31,9 @@
 │   ├── ai-log.md                             # журнал взаємодії з AI
 │   ├── architecture.md                       # архітектура агента
 │   └── usage.md                              # інструкція запуску
-├── scripts/                                  # скрипти запуску та CI (буде створено агентом)
-├── src/                                      # код Hello World (буде створено агентом)
-├── tests/                                    # тести pytest (буде створено агентом)
+├── scripts/                                  # скрипти запуску та CI
+├── src/                                      # код Hello World
+├── tests/                                    # тести pytest
 └── README.md
 ```
 

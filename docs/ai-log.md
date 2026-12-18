@@ -231,3 +231,184 @@
     - Проєктні збірка й тести не запускалися: скрипти проєкту ще не створені.
   - Помилки та виправлення (або «немає»): виявлено биті README-посилання на відсутній `docs/usage.md`, виправлено створенням документа з чесним статусом майбутніх скриптів; помилки синтаксису в допоміжних командах перевірки виправлено виконанням окремих простіших команд.
   - Прийняте рішення (що прийняв, що відхилив, чому): у `docs/architecture.md` змінено лише вказаний рядок; у prompt змінено тільки кроки, очікувані файли й перевірки, пов'язані з `.gitattributes`. Створив `docs/usage.md`, бо без нього наявні README-посилання були битими; не створював гілку feature, не комітив і не пушив.
+
+## Запис 7 — 2026-12-13 15:37
+- Гілка: `develop`.
+- Запит (дослівно; довгі запити загорни в `<details>`):
+  <details>
+  <summary>Повний запит</summary>
+
+  Analyze this codebase and create a .github/copilot-instructions.md file to help future Copilot sessions work effectively in this repository.
+
+  ## What to include
+
+  1. **Build, test, and lint commands** - If they exist. Include how to run a single test, not just the full suite
+  2. **High-level architecture** - Focus on the "big picture" that requires reading multiple files to understand
+  3. **Key conventions** - Patterns specific to this codebase that aren't obvious from reading a single file
+
+  ## What NOT to include
+
+  - Generic development practices (e.g., "write unit tests", "use meaningful names")
+  - Obvious instructions that any developer would know
+  - Exhaustive file/directory listings that can be easily discovered
+  - Made-up sections like "Tips for Development" unless they exist in actual docs
+  - Explanations of why something ISN'T relevant (just omit it)
+
+  ## Integration
+
+  - If .github/copilot-instructions.md already exists, suggest improvements rather than replacing it entirely
+  - Incorporate important parts from README.md, CONTRIBUTING.md, or existing instruction files
+  - Check for other AI assistant configs and incorporate their important parts:
+    - Claude/OpenCode: CLAUDE.md
+    - Cursor: .cursorrules, .cursor/rules/
+    - Codex/Jules/OpenCode: AGENTS.md
+    - Windsurf: .windsurfrules
+    - Aider: CONVENTIONS.md, AIDER_CONVENTIONS.md
+    - Cline: .clinerules, .cline_rules
+
+  ## MCP Servers
+
+  After creating the file, briefly ask if the user wants to configure any MCP servers relevant to the project type (e.g., Playwright for web projects). If none seem relevant, skip this section entirely - do not explain why MCP servers aren't needed.
+
+  ## Finishing up
+
+  End with a brief summary of what you created and ask if the user wants to adjust anything or add coverage for areas you may have missed. Do not list what you omitted.
+
+  Start by exploring the repository structure.
+  </details>
+- Що зробив AI (коротко): проаналізував структуру та наявні інструкції; доповнив, а не замінив `.github/copilot-instructions.md` конкретними командами запуску/тесту, архітектурою агента й конвенціями Python/CI.
+- Змінені файли:
+  - `.github/copilot-instructions.md` (додані розділи про команди, архітектуру та конвенції).
+  - `docs/ai-log.md` (додано цей запис).
+- Перевірка (команди і результат):
+  - `git status --short --branch` — гілка `develop`; перед змінами в інструкціях були вже наявні незакомічені `docs/usage.md`.
+  - Переглянуто README, `docs/architecture.md`, `docs/usage.md`, manifest і три skills; пошуком підтверджено відсутність реалізованих `src/`, `tests/`, `scripts/`, pytest-конфігурації та lint-команди.
+  - Пошук інших AI-конфігурацій — `CLAUDE.md`, `AGENTS.md`, Cursor, Windsurf, Aider і Cline конфігурацій не знайдено.
+  - Перевірка збереження попередніх правил мови, журналу й безпеки, нових команд, порядку оркестрації, кросплатформних конвенцій і відповідності поточній відсутності коду — після виправлення допоміжної перевірки пройшла.
+  - Перевірка внутрішніх Markdown-посилань — пройшла.
+  - Збірка, тести та lint не запускалися: відповідні проєктні файли/команди ще не існують.
+- Помилки та виправлення (або «немає»): перша допоміжна перевірка використала вкладені PowerShell-масиви, через що некоректно сформувала назви перевірок; її замінено перевіркою через ordered dictionary, після чого всі assertions пройшли.
+- Прийняте рішення (що прийняв, що відхилив, чому): зберіг усі початкові правила `.github/copilot-instructions.md` і додав лише виведені з README, usage, manifest та skills відомості; команди майбутньої генерації позначив як недоступні до створення відповідних файлів. Попередній Запис 6 журналу виявився з відступом; не змінював його через append-only правило, цей запис має правильний top-level формат і наступний номер.
+
+## Запис 8 — 2026-12-13 16:15
+- Гілка: `feature/hello-python`.
+- Запит (дослівно; довгі запити загорни в `<details>`):
+  <details>
+  <summary>Повний запит</summary>
+
+  Додай у docs/ai-log.md окремий запис про помилку. Нічого іншого не змінюй. Факти: у попередньому записі замість нашого .github/prompts/init.prompt.md виконалась вбудована команда VS Code /init (збіг імен), яка доповнила .github/copilot-instructions.md. Я відкотив ці зміни командою git restore .github/copilot-instructions.md. Надалі init запускається через Chat: Run Prompt… (вибрати init із prompt files).
+
+  ЛОГ: додай запис у docs/ai-log.md.
+  </details>
+- Що зробив AI (коротко): додав цей запис про повідомлену користувачем помилку вибору вбудованої команди VS Code замість prompt-файлу.
+- Змінені файли:
+  - `docs/ai-log.md` (додано цей запис).
+- Перевірка (команди і результат):
+  - `git status --short --branch` — поточна гілка `feature/hello-python`.
+  - Перевірено заголовки журналу: попередній запис — №7; цей запис продовжує нумерацію як №8.
+  - Команду `git restore` цього разу не запускав; відкат зафіксовано зі слів користувача.
+- Помилки та виправлення (або «немає»): у попередньому випадку через збіг імен виконалася вбудована команда VS Code `/init`, яка доповнила `.github/copilot-instructions.md`; користувач повідомив, що відкотив її зміни командою `git restore .github/copilot-instructions.md`.
+- Прийняте рішення (що прийняв, що відхилив, чому): надалі запускати `init` через **Chat: Run Prompt…**, вибравши `init` серед prompt files; цього разу змінити лише журнал.
+
+## Запис 9 — 2026-12-13
+- Гілка: `feature/hello-python`.
+- Запит (дослівно; довгі запити загорни в `<details>`):
+  <details>
+  <summary>Повний запит</summary>
+
+  <attachment id="prompt:init.prompt.md" filePath="c:\\Users\\kurai_sora\\Desktop\\АПКС\\-\\lab1-ai-agent\\.github\\prompts\\init.prompt.md">
+  Prompt instructions file:
+
+  # init
+
+  ## Передумови
+
+  - Переконайся, що відкрита коренева папка Git-репозиторію та доступний agent `build-engineer`.
+  - Переглянь Git-стан, наявні зміни, необхідні skills і prompts; не перезаписуй зміни користувача.
+  - Якщо передумова відсутня, зупинись і повідом її; не імітуй виконання відсутньої команди.
+
+  ## Дії
+
+  Виконуй кроки строго послідовно. Перед кожним кроком прочитай відповідний prompt і виконай саме його інструкції. Після кожного кроку перевір очікуваний результат і зупинись при першій помилці:
+
+  1. `git-init` — прочитай `.github/prompts/git-init.prompt.md`; перевір репозиторій, гілку, `.gitignore` і Git status.
+  2. `create-project` — прочитай `.github/prompts/create-project.prompt.md`; перевір початковий пакет і запуск.
+  3. `create-build` — прочитай `.github/prompts/create-build.prompt.md`; перевір конфігурацію, тести та скрипти.
+  4. `create-actions` — прочитай `.github/prompts/create-actions.prompt.md`; перевір workflow і його відповідність CI-скриптам.
+  5. `check` — прочитай `.github/prompts/check.prompt.md`; виконай повну перевірку й зафіксуй PASS/FAIL.
+
+  Не продовжуй після помилки. Не вважай роботу успішною, якщо `check` не був виконаний і не завершився успішно. Наприкінці надай звіт із файлами, результатом кожного кроку, пропущеними кроками, причиною зупинки та результатом `check`. Дотримуйся правил журналювання з `.github/copilot-instructions.md`; записуй лише фактичні дії та перевірки.
+
+  ## Очікувані файли
+
+  - `.gitignore`
+  - Файли Hello World-проєкту, тестів, конфігурації та скриптів, визначені відповідними skills.
+  - `.github/workflows/ci.yml`
+  - `scripts/check.py`
+  - Підсумковий звіт із результатом `check`.
+
+  ## Команди перевірки
+
+  - Після кожного кроку — його перевірки з відповідного prompt-файлу.
+  - Фінально — `python scripts/check.py` (або read-only fallback з `.github/prompts/check.prompt.md`, якщо checker ще відсутній).
+  - Перевір фактичний exit code; лише успішний фінальний `check` дозволяє повідомити, що сценарій пройшов.
+
+  ## Повідомлення про помилку
+
+  На першому невдалому кроці зупинись. Вкажи назву кроку, команду/перевірку, фактичний результат і що не виконувалося далі. Не приховуй помилки, не запускай залежні команди та не формулюй успішний підсумок без успішного `check`.
+
+  ## Повторний запуск
+
+  Перед кожним кроком перечитуй відповідні файли й поточний Git-стан. Повторно виконуй лише ідемпотентні команди з відповідних prompt/skills; не дублюй правила чи конфігурації, не перезаписуй наявні файли та не видаляй артефакти.
+  </attachment>
+  Follow instructions in #prompt:init.prompt.md
+  </details>
+- Що зробив AI (коротко): послідовно виконав усі п'ять кроків init-сценарію, створив/ доповнив Git-конфігурації, Python Hello World-пакет, build/test-скрипти, GitHub Actions workflow і read-only checker.
+- Змінені файли:
+  - `.gitignore` — створено 7 необхідних правил.
+  - `src/hello/__init__.py`, `src/hello/main.py`, `src/hello/__main__.py`, `src/hello/calc.py` — створено пакет і додавання.
+  - `tests/test_basic.py`, `requirements.txt`, `requirements-dev.txt`, `pytest.ini` — створено тест і конфігурацію.
+  - `scripts/run.sh`, `scripts/run.bat`, `scripts/ci.sh`, `scripts/ci.bat`, `scripts/check.py` — створено скрипти.
+  - `.github/workflows/ci.yml` — створено matrix workflow.
+  - `docs/ai-log.md` — додано цей запис.
+- Перевірка (команди і результат):
+  - `git rev-parse --show-toplevel` і `git branch --show-current` — корінь репозиторію підтверджено, гілка `feature/hello-python`.
+  - `git check-ignore -v` для обов'язкових правил — усі 7 PASS.
+  - `.gitattributes` перевірено: усі точні правила text/EOL уже були присутні.
+  - `$env:PYTHONPATH = 'src'; python -m hello` — stdout `Hello, World!`, exit code `0`.
+  - `scripts/ci.bat` спочатку показав відсутність pytest у системному Python, потім встановив `.venv`-залежності; `pytest -k BasicAddition` пройшов 1 тест. Перша збірка виявила relative-import помилку при PyInstaller entry `src/hello/__main__.py`; точка входу змінена на `src/hello/main.py`, повторна збірка пройшла й створила `build/dist/hello.exe`.
+  - `.venv/Scripts/python.exe scripts/check.py test` — PASS `test-BasicAddition`.
+  - `.venv/Scripts/python.exe scripts/check.py package` — PASS `package-exists` і `package-smoke`; executable вивів точно `Hello, World!`.
+  - PyYAML `BaseLoader` перевірив workflow; тригери, permissions, одна matrix job і три ОС підтверджені.
+  - `python scripts/check.py` — exit code `0`; усі 11 пунктів: PASS.
+- Помилки та виправлення (або «немає»): системний Python не мав pytest; його запущено через `.venv`. PyInstaller не зміг виконати `__main__.py` через relative import у packaged executable; точку входу виправлено на `main.py` в обох CI-скриптах.
+- Прийняте рішення (що прийняв, що відхилив, чому): зберіг усі наявні користувацькі зміни, не змінював README і попередні записи журналу, не робив commit/push. Повторно запускав лише ідемпотентні перевірки і мінімальні доповнення.
+
+## Запис 10 — 2026-12-13 17:43
+- Гілка: `feature/hello-python`.
+- Запит (дослівно; довгі запити загорни в `<details>`):
+  <details>
+  <summary>Повний запит</summary>
+
+  Перепиши docs/usage.md реальними командами і оновли README.md. Файли перевір реальним запуском, де можливо, і познач, що саме перевірено.
+  usage.md: (1) запуск агента: harness Local, режим Agent, агент build-engineer, виклик init (вбудована команда /init може перехоплювати запуск, тоді Chat: Run Prompt… і вибрати init; запасний варіант — відкрити init.prompt.md і натиснути Run Prompt); (2) локальна перевірка (python scripts/check.py, scripts/ci.sh і scripts/ci.bat); (3) збірка і запуск застосунку (scripts/run.*, build/dist/hello або hello.exe); (4) тести: pytest і pytest -k BasicAddition; (5) де знайти виконувані файли з GitHub Actions (artifacts).
+  README.md: прибери позначки «буде створено агентом» для файлів, які тепер існують, і виправ інструкцію запуску агента відповідно до usage.md. Нічого іншого не змінюй.
+
+  ЛОГ: додай запис у docs/ai-log.md.
+  </details>
+- Що зробив AI (коротко): переписав інструкцію запуску з актуальними командами, способами запуску агента та місцем отримання GitHub Actions artifacts; у README виправив тільки спосіб запуску `init` і прибрав застарілі позначки для наявних `scripts/`, `src/`, `tests/`.
+- Змінені файли:
+  - `docs/usage.md` (оновлено; файл був untracked до цього запиту).
+  - `README.md` (оновлено лише інструкцію агента й позначки структури).
+  - `docs/ai-log.md` (додано цей запис).
+- Перевірка (команди і результат):
+  - `python scripts/check.py` — exit code 0; усі 11 перевірок PASS.
+  - `.venv\Scripts\python.exe -m pytest -p no:cacheprovider` і `.venv\Scripts\python.exe -m pytest -k BasicAddition -p no:cacheprovider` — по 1 тесту пройшло.
+  - `.venv\Scripts\pytest.exe -p no:cacheprovider` і `.venv\Scripts\pytest.exe -k BasicAddition -p no:cacheprovider` — по 1 тесту пройшло.
+  - `.\scripts\run.bat` — exit code 0, вивід `Hello, World!`.
+  - `.\scripts\ci.bat` — exit code 0; pytest пройшов, PyInstaller створив Windows executable у `build\dist\`, CI smoke-запуск пройшов.
+  - `.\build\dist\hello.exe` — окремий запуск, exit code 0, вивід `Hello, World!`.
+  - Перевірки вмісту README/usage, відсутності застарілих placeholders у README й пробілів наприкінці рядків у usage — PASS. `git diff --check` буде виконано після додавання запису.
+  - Перевірка GitHub Actions виконання/artifact та запуск `.sh` на Linux/macOS не проводилися.
+- Помилки та виправлення (або «немає»): перша допоміжна перевірка документації мала помилку підрахунку результатів; після виправлення знайшла, що в usage не були явно вказані slash-separated шляхи скриптів і executable, їх додано. Інша перевірка кінцевих пробілів виявила наявні пробіли в незмінених рядках README; їх не змінював, бо це поза запитаним обсягом.
+- Прийняте рішення (що прийняв, що відхилив, чому): Linux/macOS та віддалений GitHub Actions не оголошено перевіреними; додав окрему примітку про межі фактичного тестування. Не змінював інші секції README чи код проєкту.
